@@ -1,0 +1,28 @@
+FROM php:8.2-apache
+
+# Install necessary extensions
+RUN apt-get update && apt-get install -y \
+    git \
+    unzip \
+    && docker-php-ext-install pdo pdo_mysql
+
+# Enable Apache mod_rewrite
+RUN a2enmod rewrite
+
+# Configure Apache
+COPY .htaccess /var/www/html/.htaccess
+RUN chown -R www-data:www-data /var/www/html
+
+# Copy application files
+COPY . /var/www/html/
+
+# Set proper permissions
+RUN chmod 755 /var/www/html
+RUN chmod 666 /var/www/html/users.json /var/www/html/error.log || true
+RUN touch /var/www/html/users.json /var/www/html/error.log
+RUN chmod 666 /var/www/html/users.json /var/www/html/error.log
+
+# Set working directory
+WORKDIR /var/www/html
+
+EXPOSE 80
